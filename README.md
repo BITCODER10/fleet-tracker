@@ -3,7 +3,7 @@
 An offline-first Progressive Web App for small transport businesses to track trips (income), expenses, driver assignments, and monthly cash flow.
 
 - No backend, no accounts, no cloud — all data lives in **IndexedDB** on the user's device
-- Works offline after the first load; installable on iPhone via Safari as a home-screen app
+- Works offline after the first load; installable on **iOS (Safari)** and **Android (Chrome)** as a home-screen app
 - Built with Vite + React 18 + TypeScript + Dexie.js
 
 ---
@@ -172,12 +172,66 @@ journalctl -u caddy -f                                        # Caddy live logs
 
 ---
 
-## Installing on iPhone (PWA)
+## Installing the App (PWA)
 
-1. Open the app URL **in Safari** (not Chrome or any other browser)
-2. Tap the **Share** button (box-with-arrow icon at the bottom of the screen)
-3. Scroll down and tap **Add to Home Screen** → **Add**
-4. Always open the app by tapping the icon from your Home Screen (not from Safari)
+This app is a **Progressive Web App (PWA)** — no App Store needed. Install it directly from the browser and it works exactly like a native app, offline included.
+
+---
+
+### iOS (iPhone / iPad) — Safari required
+
+> Chrome, Firefox, and other browsers on iOS **cannot** install PWAs. You must use Safari.
+
+1. Open the app URL in **Safari**
+2. Tap the **Share** button — the box-with-arrow icon at the bottom of the screen
+3. Scroll down in the share sheet and tap **Add to Home Screen**
+4. Edit the name if you like, then tap **Add** (top-right)
+5. The app icon appears on your Home Screen — always open it from there, not from Safari
+
+**After install:**
+- The app works fully offline
+- It opens full-screen with no browser address bar
+- Updates download automatically in the background; the new version loads on your next open
+
+> **iOS 16.4+ required** for full PWA support (offline, standalone mode, background sync).
+
+---
+
+### Android — Chrome recommended
+
+> Chrome gives the best experience. Firefox and Samsung Internet also support PWA install but the steps may vary slightly.
+
+**Using Chrome:**
+
+1. Open the app URL in **Chrome**
+2. Tap the **three-dot menu** (top-right corner)
+3. Tap **Add to Home screen** (or **Install app** if Chrome shows a banner automatically)
+4. Confirm by tapping **Add** / **Install** in the dialog that appears
+5. The app icon is added to your Home Screen and app drawer
+
+**If you see an install banner at the bottom of Chrome:**
+- Tap **Install** directly on the banner — no menu needed
+
+**Using Samsung Internet:**
+
+1. Open the app URL
+2. Tap the **menu icon** (three horizontal lines, bottom-right)
+3. Tap **Add page to** → **Home screen**
+4. Tap **Add**
+
+**After install on Android:**
+- The app opens without any browser chrome (full-screen)
+- Works offline after the first load
+- Chrome will notify you when a new version is available
+
+---
+
+### Checking if the PWA is installed correctly
+
+Open the installed app from your Home Screen. You should see:
+- No browser address bar or navigation buttons
+- The app loads instantly, even in airplane mode (after first use)
+- On Android: the splash screen uses the theme colour and your chosen app icon
 
 ---
 
