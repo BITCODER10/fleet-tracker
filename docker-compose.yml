@@ -1,0 +1,7 @@
+services:
+  fleet-tracker:
+    build: .
+    container_name: fleet-tracker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"   # only reachable from host — Caddy proxies to it
