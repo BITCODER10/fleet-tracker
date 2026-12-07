@@ -20,6 +20,136 @@ An offline-first Progressive Web App for small transport businesses to track tri
 
 ---
 
+## Screenshots
+
+### Main Tabs
+
+| Home (Dashboard) | Trips | Expenses |
+|:---:|:---:|:---:|
+| ![Home Dashboard](docs/screenshots/01-home.png) | ![Trips](docs/screenshots/02-trips.png) | ![Expenses](docs/screenshots/03-expenses.png) |
+
+| Fleet | More |
+|:---:|:---:|
+| ![Fleet](docs/screenshots/04-fleet.png) | ![More](docs/screenshots/05-more.png) |
+
+### Reports, Backup & Settings
+
+| Reports | Backup & Restore | Settings |
+|:---:|:---:|:---:|
+| ![Reports](docs/screenshots/06-reports.png) | ![Backup & Restore](docs/screenshots/07-backup.png) | ![Settings](docs/screenshots/08-settings.png) |
+
+---
+
+## Application & Data Flow
+
+### Navigation & Screen Flow
+
+```mermaid
+flowchart TD
+    TabBar["Bottom TabBar (HashRouter)"]
+    TabBar --> Home["Home / Dashboard (#/)"]
+    TabBar --> Trips["Trips (#/trips)"]
+    TabBar --> Expenses["Expenses (#/expenses)"]
+    TabBar --> Fleet["Fleet (#/fleet)"]
+    TabBar --> More["More (#/more)"]
+
+    Trips --> TripNew["Add Trip (#/trips/new)"]
+    Trips --> TripDetail["Trip Detail (#/trips/:id)"]
+    TripDetail --> TripEdit["Edit Trip (#/trips/:id/edit)"]
+
+    Expenses --> ExpenseNew["Add Expense (#/expenses/new)"]
+    Expenses --> ExpenseEdit["Edit Expense (#/expenses/:id/edit)"]
+
+    Fleet --> VehicleNew["Add Vehicle (#/fleet/vehicles/new)"]
+    Fleet --> VehicleDetail["Vehicle Detail (#/fleet/vehicles/:id)"]
+    VehicleDetail --> VehicleEdit["Edit Vehicle (#/fleet/vehicles/:id/edit)"]
+    Fleet --> DriverNew["Add Driver (#/fleet/drivers/new)"]
+    Fleet --> DriverDetail["Driver Detail (#/fleet/drivers/:id)"]
+    DriverDetail --> DriverEdit["Edit Driver (#/fleet/drivers/:id/edit)"]
+    Fleet --> AssignDriver["Assign Driver (#/fleet/assign)"]
+
+    More --> Reports["Reports (#/more/reports, lazy-loaded)"]
+    More --> Backup["Backup & Restore (#/more/backup)"]
+    More --> Settings["Settings (#/more/settings)"]
+```
+
+### Offline-First Data & Cash-Flow Architecture
+
+```mermaid
+flowchart LR
+    UI["React Pages & Forms"] -->|Writes / Mutations| Dexie["Dexie.js (IndexedDB: fleet)"]
+    Dexie -->|useLiveQuery reactive reads| UI
+    Dexie -->|Monthly & 6-month aggregates| Reports["reports.ts + Chart.js"]
+    Dexie -->|pendingAmount calc| Money["money.ts"]
+    Dexie <-->|JSON Export / Restore| Backup["backup.ts"]
+    SW["Service Worker (vite-plugin-pwa)"] -->|Offline Asset Cache| UI
+```
+
+### IndexedDB Schema (`FleetDB`)
+
+```mermaid
+erDiagram
+    VEHICLE ||--o{ ASSIGNMENT : "assigned via"
+    DRIVER ||--o{ ASSIGNMENT : "drives in"
+    VEHICLE ||--o{ TRIP : "performs"
+    DRIVER ||--o{ TRIP : "operates"
+    TRIP ||--o{ PAYMENT : "receives"
+    VEHICLE ||--o{ EXPENSE : "incurs"
+    TRIP ||--o{ EXPENSE : "incurs"
+
+    VEHICLE {
+        number id PK
+        string name
+        string regNumber
+        string type "car | truck"
+        number emiAmount
+        number emiDueDay
+        string insuranceExpiry
+        string pucExpiry
+        boolean active
+    }
+    DRIVER {
+        number id PK
+        string name
+        string phone
+        number monthlySalary
+        boolean active
+    }
+    ASSIGNMENT {
+        number id PK
+        number vehicleId FK
+        number driverId FK
+        string from
+        string to
+    }
+    TRIP {
+        number id PK
+        string date
+        number vehicleId FK
+        number driverId FK
+        string customer
+        number income
+        number received
+    }
+    PAYMENT {
+        number id PK
+        number tripId FK
+        string date
+        number amount
+        string mode "cash | upi | bank | other"
+    }
+    EXPENSE {
+        number id PK
+        string date
+        number vehicleId FK
+        number tripId FK
+        string category
+        number amount
+    }
+```
+
+---
+
 ## Prerequisites
 
 | Tool | Version |
